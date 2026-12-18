@@ -1,0 +1,6 @@
+# Solo se publica el juego web. La app Android y su llave de firma quedan en el computador.
+android/
+*.apk
+*.idsig
+*.jks
+keystore.properties

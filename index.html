@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Desafío de Tablas de Multiplicar</title>
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Turbo Tablas" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1e293b, var(--bg));
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.6rem;
+      text-align: center;
+    }
+
+    .subtitle {
+      margin: 0 0 20px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.95rem;
+    }
+
+    .setup-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    select, button {
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      cursor: default;
+    }
+
+    select {
+      flex: 1;
+      min-width: 180px;
+      padding: 12px 14px;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #082f49;
+      padding: 12px 20px;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .btn-sound {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 12px 14px;
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: #0f172a;
+      padding: 12px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .hud-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .hud-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .timer-bar-wrap {
+      height: 10px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .timer-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent-2), var(--warning), var(--danger));
+      transition: width 0.1s linear;
+    }
+
+    .question-box {
+      background: #0f172a;
+      border-radius: 16px;
+      padding: 26px 16px;
+      text-align: center;
+      margin-bottom: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .question {
+      font-size: 2.8rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    .feedback {
+      min-height: 24px;
+      margin-top: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .ok { color: var(--accent-2); }
+    .err { color: var(--danger); }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .opt-btn {
+      padding: 18px;
+      background: #334155;
+      color: var(--text);
+      font-size: 1.4rem;
+      border: 2px solid transparent;
+    }
+
+    @media (hover: hover) {
+      .opt-btn:not(:disabled):hover {
+        background: #475569;
+        border-color: var(--accent);
+      }
+    }
+
+    .opt-btn.correct {
+      background: #166534;
+      border-color: var(--accent-2);
+    }
+
+    .opt-btn.wrong {
+      background: #7f1d1d;
+      border-color: var(--danger);
+    }
+
+    .game-over {
+      text-align: center;
+      padding: 12px 0;
+    }
+
+    .btn-sound:disabled {
+      opacity: 0.4;
+    }
+
+    .start-screen, .pause-screen {
+      background: #0f172a;
+      border-radius: 16px;
+      padding: 32px 16px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .start-screen p, .pause-screen p {
+      color: var(--muted);
+      margin: 0 0 20px;
+    }
+
+    .pause-title {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .btn-big {
+      font-size: 1.3rem;
+      padding: 16px 36px;
+    }
+
+    .install-bar {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .install-bar a, .install-bar button {
+      background: #0f172a;
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .install-tip {
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+      margin: 10px 0 0;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>⚡ Turbo Tablas</h1>
+    <p class="subtitle">Responde rápido, sube tu racha y no pierdas tus 3 vidas</p>
+
+    <div class="setup-row">
+      <select id="tableSelect" aria-label="Elegir tabla de multiplicar">
+        <option value="all">Todas las tablas (1 al 12)</option>
+        <option value="2">Solo tabla del 2</option>
+        <option value="3">Solo tabla del 3</option>
+        <option value="4">Solo tabla del 4</option>
+        <option value="5">Solo tabla del 5</option>
+        <option value="6">Solo tabla del 6</option>
+        <option value="7">Solo tabla del 7</option>
+        <option value="8">Solo tabla del 8</option>
+        <option value="9">Solo tabla del 9</option>
+        <option value="10">Solo tabla del 10</option>
+        <option value="11">Solo tabla del 11</option>
+        <option value="12">Solo tabla del 12</option>
+      </select>
+      <button id="startBtn" class="btn-primary">Nueva partida</button>
+      <button id="pauseBtn" class="btn-sound" aria-label="Pausar" title="Pausar (tecla P)" disabled>⏸</button>
+      <button id="soundBtn" class="btn-sound" aria-pressed="true" aria-label="Silenciar sonidos" title="Silenciar sonidos">🔊</button>
+    </div>
+
+    <div class="hud">
+      <div>
+        <div class="hud-label">Puntos</div>
+        <div id="scoreEl" class="hud-val">0</div>
+      </div>
+      <div>
+        <div class="hud-label">Racha</div>
+        <div id="streakEl" class="hud-val">0 🔥</div>
+      </div>
+      <div>
+        <div class="hud-label">Vidas</div>
+        <div id="livesEl" class="hud-val">❤️❤️❤️</div>
+      </div>
+      <div>
+        <div class="hud-label">Récord</div>
+        <div id="bestEl" class="hud-val">0</div>
+      </div>
+    </div>
+
+    <div class="timer-bar-wrap">
+      <div id="timerBar" class="timer-bar"></div>
+    </div>
+
+    <div id="startArea" class="start-screen">
+      <div class="pause-title">¿Listo?</div>
+      <p>Elige una tabla y presiona Empezar cuando quieras</p>
+      <button id="beginBtn" class="btn-primary btn-big">▶ Empezar</button>
+      <div id="continueWrap" class="hidden" style="margin-top: 12px;">
+        <button id="continueBtn" class="btn-sound">↩ Volver a mi partida</button>
+      </div>
+    </div>
+
+    <div id="pauseArea" class="pause-screen hidden">
+      <div class="pause-title">⏸ En pausa</div>
+      <p>El tiempo está detenido</p>
+      <button id="resumeBtn" class="btn-primary btn-big">▶ Continuar</button>
+      <div style="margin-top: 12px;">
+        <button id="restartFromPauseBtn" class="btn-sound">🔄 Nueva partida</button>
+      </div>
+    </div>
+
+    <div id="playArea" class="hidden">
+      <div class="question-box">
+        <div id="questionEl" class="question">7 × 8</div>
+        <div id="feedbackEl" class="feedback" aria-live="polite"></div>
+      </div>
+      <div id="optionsEl" class="options"></div>
+    </div>
+
+    <div id="gameOverArea" class="game-over hidden">
+      <h2>¡Fin de la partida!</h2>
+      <p id="finalSummary"></p>
+      <button id="retryBtn" class="btn-primary">Jugar de nuevo</button>
+    </div>
+
+    <div id="installBar" class="install-bar hidden">
+      <button id="installBtn" class="hidden">📲 Instalar en este aparato</button>
+    </div>
+    <p id="iosTip" class="install-tip hidden">En iPhone: toca Compartir ⬆️ y luego «Agregar a inicio».</p>
+  </div>
+
+  <script>
+    const tableSelect = document.getElementById("tableSelect");
+    const startBtn = document.getElementById("startBtn");
+    const retryBtn = document.getElementById("retryBtn");
+    const scoreEl = document.getElementById("scoreEl");
+    const streakEl = document.getElementById("streakEl");
+    const livesEl = document.getElementById("livesEl");
+    const bestEl = document.getElementById("bestEl");
+    const timerBar = document.getElementById("timerBar");
+    const questionEl = document.getElementById("questionEl");
+    const feedbackEl = document.getElementById("feedbackEl");
+    const optionsEl = document.getElementById("optionsEl");
+    const playArea = document.getElementById("playArea");
+    const gameOverArea = document.getElementById("gameOverArea");
+    const finalSummary = document.getElementById("finalSummary");
+    const startArea = document.getElementById("startArea");
+    const beginBtn = document.getElementById("beginBtn");
+    const pauseArea = document.getElementById("pauseArea");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const resumeBtn = document.getElementById("resumeBtn");
+
+    const BEST_KEY = "turbo_tablas_best_v1";
+    const SOUND_KEY = "turbo_tablas_sound_v1";
+    const soundBtn = document.getElementById("soundBtn");
+
+    // ---------- Sonidos (sintetizados con Web Audio, sin archivos) ----------
+    let audioCtx = null;
+    let soundOn = true;
+    try {
+      soundOn = localStorage.getItem(SOUND_KEY) !== "off";
+    } catch { /* sin almacenamiento */ }
+
+    function getCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    // Toca una nota: frecuencia, inicio (s desde ahora), duración, tipo de onda, volumen, frecuencia final opcional
+    function tone(freq, start = 0, dur = 0.12, type = "sine", vol = 0.18, endFreq = null) {
+      if (!soundOn) return;
+      const ctx = getCtx();
+      if (!ctx) return;
+      const t0 = ctx.currentTime + start;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + dur);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.02);
+    }
+
+    const sfx = {
+      correct(streakLevel) {
+        // Sube de tono a medida que crece la racha
+        const base = 660 * Math.pow(2, Math.min(streakLevel, 8) / 24);
+        tone(base, 0, 0.09, "triangle", 0.2);
+        tone(base * 1.5, 0.07, 0.14, "triangle", 0.2);
+      },
+      streak() {
+        [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.06, 0.12, "square", 0.08));
+      },
+      wrong() {
+        tone(220, 0, 0.22, "sawtooth", 0.12, 140);
+      },
+      timeout() {
+        tone(330, 0, 0.12, "square", 0.1);
+        tone(196, 0.13, 0.28, "square", 0.1, 110);
+      },
+      tick() {
+        tone(1200, 0, 0.04, "sine", 0.08);
+      },
+      start() {
+        tone(440, 0, 0.08, "triangle", 0.15);
+        tone(880, 0.08, 0.12, "triangle", 0.15);
+      },
+      gameOver(newRecord) {
+        if (newRecord) {
+          [523, 659, 784, 1047, 784, 1047].forEach((f, i) =>
+            tone(f, i * 0.11, i === 5 ? 0.4 : 0.12, "triangle", 0.18));
+        } else {
+          [392, 330, 262].forEach((f, i) => tone(f, i * 0.18, 0.22, "triangle", 0.16));
+          tone(196, 0.54, 0.5, "triangle", 0.16, 150);
+        }
+      }
+    };
+
+    function renderSoundBtn() {
+      soundBtn.textContent = soundOn ? "🔊" : "🔇";
+      const label = soundOn ? "Silenciar sonidos" : "Activar sonidos";
+      soundBtn.setAttribute("aria-label", label);
+      soundBtn.setAttribute("aria-pressed", String(soundOn));
+      soundBtn.title = label;
+    }
+
+    soundBtn.addEventListener("click", () => {
+      soundOn = !soundOn;
+      try { localStorage.setItem(SOUND_KEY, soundOn ? "on" : "off"); } catch { /* sin almacenamiento */ }
+      renderSoundBtn();
+      if (soundOn) tone(880, 0, 0.08, "triangle", 0.15);
+    });
+    renderSoundBtn();
+
+    // Los navegadores exigen una interacción antes de reproducir audio
+    ["pointerdown", "keydown"].forEach((ev) =>
+      document.addEventListener(ev, () => { if (soundOn) getCtx(); }, { once: true }));
+
+    // localStorage puede fallar en modo privado o iframes con sandbox
+    function loadBest() {
+      try {
+        return Number(localStorage.getItem(BEST_KEY) || 0);
+      } catch {
+        return 0;
+      }
+    }
+
+    function saveBest(value) {
+      try {
+        localStorage.setItem(BEST_KEY, String(value));
+      } catch {
+        /* sin almacenamiento disponible */
+      }
+    }
+
+    let bestScore = loadBest();
+    bestEl.textContent = bestScore;
+
+    let score = 0;
+    let streak = 0;
+    let lives = 3;
+    let correctCount = 0;
+    let currentAnswer = 0;
+    let a = 1;
+    let b = 1;
+    let timeLimit = 6000;
+    let timeLeft = 6000;
+    let deadline = 0;
+    let tickInterval = null;
+    let pendingTimeout = null;
+    let locked = false;
+    let lastQuestion = "";
+    let lastTickSecond = null;
+    let startBest = 0;
+    let playing = false;
+    let gameTable = "all"; // tabla elegida al empezar la partida actual
+    let paused = false;
+    let pausedTimeLeft = 0;
+    let pendingFn = null;
+    let pendingDue = 0;
+    let pendingLeft = 0;
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    // Fisher–Yates: mezcla uniforme
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // Programa la siguiente acción cancelando cualquier otra pendiente
+    function schedule(fn, ms) {
+      clearTimeout(pendingTimeout);
+      pendingFn = fn;
+      pendingDue = performance.now() + ms;
+      pendingTimeout = setTimeout(() => { pendingFn = null; fn(); }, ms);
+    }
+
+    function updateHud() {
+      scoreEl.textContent = score;
+      streakEl.textContent = `${streak} ${streak >= 3 ? "🔥" : ""}`;
+      livesEl.textContent = "❤️".repeat(Math.max(0, lives)) || "💔";
+      bestEl.textContent = bestScore;
+    }
+
+    function generateDistractors(correct, factorA, factorB) {
+      const set = new Set([correct]);
+      const candidates = shuffle([
+        correct + factorA,
+        correct - factorA,
+        correct + factorB,
+        correct - factorB,
+        correct + randInt(1, 9),
+        correct - randInt(1, 9)
+      ]);
+
+      for (const c of candidates) {
+        if (set.size >= 4) break;
+        if (c > 0 && c !== correct) set.add(c);
+      }
+
+      // Relleno cercano al resultado correcto para que no sea obvio
+      while (set.size < 4) {
+        const extra = correct + randInt(-10, 10);
+        if (extra > 0 && extra !== correct) set.add(extra);
+      }
+
+      return shuffle(Array.from(set));
+    }
+
+    function startRoundTimer() {
+      clearInterval(tickInterval);
+      // Reduce el tiempo según los aciertos, con piso de 2.6 segundos
+      timeLimit = Math.max(2600, 6200 - correctCount * 120);
+      timeLeft = timeLimit;
+      deadline = performance.now() + timeLimit;
+      timerBar.style.width = "100%";
+      lastTickSecond = null;
+      runTicker();
+    }
+
+    function runTicker() {
+      clearInterval(tickInterval);
+      tickInterval = setInterval(() => {
+        if (locked || paused) return;
+        timeLeft = Math.max(0, deadline - performance.now());
+        const pct = (timeLeft / timeLimit) * 100;
+        timerBar.style.width = `${pct}%`;
+
+        // Tic-tac en los últimos 2 segundos
+        const sec = Math.ceil(timeLeft / 500);
+        if (timeLeft > 0 && timeLeft <= 2000 && sec !== lastTickSecond) {
+          lastTickSecond = sec;
+          sfx.tick();
+        }
+
+        if (timeLeft <= 0) {
+          clearInterval(tickInterval);
+          sfx.timeout();
+          handleWrong(`¡Tiempo agotado! ${a} × ${b} = ${currentAnswer}`, null);
+        }
+      }, 50);
+    }
+
+    function nextQuestion() {
+      locked = false;
+      const mode = gameTable;
+      let key;
+      let tries = 0;
+      do {
+        if (mode === "all") {
+          a = randInt(1, 12);
+          b = randInt(1, 12);
+        } else {
+          a = Number(mode);
+          b = randInt(1, 12);
+          if (Math.random() < 0.5) [a, b] = [b, a];
+        }
+        key = `${a}x${b}`;
+        tries++;
+      } while (key === lastQuestion && tries < 10);
+      lastQuestion = key;
+
+      currentAnswer = a * b;
+      questionEl.textContent = `${a} × ${b}`;
+      feedbackEl.textContent = "";
+      feedbackEl.className = "feedback";
+
+      const choices = generateDistractors(currentAnswer, a, b);
+      optionsEl.innerHTML = "";
+
+      choices.forEach((val) => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.textContent = val;
+        btn.dataset.value = val;
+        btn.addEventListener("click", () => handleChoice(val, btn));
+        optionsEl.appendChild(btn);
+      });
+
+      startRoundTimer();
+    }
+
+    // Marca la opción correcta (y la elegida si fue incorrecta) y bloquea los botones
+    function revealAnswer(chosenBtn) {
+      optionsEl.querySelectorAll(".opt-btn").forEach((btn) => {
+        btn.disabled = true;
+        if (Number(btn.dataset.value) === currentAnswer) btn.classList.add("correct");
+      });
+      if (chosenBtn && Number(chosenBtn.dataset.value) !== currentAnswer) {
+        chosenBtn.classList.add("wrong");
+      }
+    }
+
+    function handleChoice(chosen, btn) {
+      if (locked || paused) return;
+      locked = true;
+      clearInterval(tickInterval);
+      timeLeft = Math.max(0, deadline - performance.now());
+
+      if (chosen === currentAnswer) {
+        streak += 1;
+        correctCount += 1;
+        const multiplier = Math.min(5, 1 + Math.floor((streak - 1) / 3));
+        const speedBonus = Math.round((timeLeft / timeLimit) * 10);
+        const gained = (10 + speedBonus) * multiplier;
+        score += gained;
+
+        if (score > bestScore) {
+          bestScore = score;
+          saveBest(bestScore);
+        }
+
+        if (streak > 0 && streak % 3 === 0) sfx.streak();
+        else sfx.correct(streak);
+
+        revealAnswer(btn);
+        feedbackEl.textContent = `¡Bien! +${gained} pts (x${multiplier})`;
+        feedbackEl.className = "feedback ok";
+        updateHud();
+        schedule(nextQuestion, 650);
+      } else {
+        sfx.wrong();
+        handleWrong(`Era ${currentAnswer} (porque ${a} × ${b} = ${currentAnswer})`, btn);
+      }
+    }
+
+    function handleWrong(message, chosenBtn) {
+      locked = true;
+      streak = 0;
+      lives -= 1;
+      revealAnswer(chosenBtn);
+      feedbackEl.textContent = message;
+      feedbackEl.className = "feedback err";
+      updateHud();
+
+      if (lives <= 0) {
+        schedule(endGame, 950);
+      } else {
+        schedule(nextQuestion, 1250);
+      }
+    }
+
+    function renderPauseBtn() {
+      pauseBtn.disabled = !playing;
+      pauseBtn.textContent = paused ? "▶" : "⏸";
+      const label = paused ? "Continuar" : "Pausar";
+      pauseBtn.setAttribute("aria-label", label);
+      pauseBtn.title = `${label} (tecla P)`;
+    }
+
+    function pauseGame() {
+      if (!playing || paused) return;
+      paused = true;
+      clearInterval(tickInterval);
+      pausedTimeLeft = Math.max(0, deadline - performance.now());
+      if (pendingFn) {
+        clearTimeout(pendingTimeout);
+        pendingLeft = Math.max(0, pendingDue - performance.now());
+      }
+      playArea.classList.add("hidden");
+      pauseArea.classList.remove("hidden");
+      renderPauseBtn();
+    }
+
+    function resumeGame() {
+      if (!paused) return;
+      paused = false;
+      // Si cambiaron la tabla durante la pausa, el selector vuelve a la de esta partida
+      tableSelect.value = gameTable;
+      deadline = performance.now() + pausedTimeLeft;
+      pauseArea.classList.add("hidden");
+      startArea.classList.add("hidden");
+      playArea.classList.remove("hidden");
+      if (pendingFn) schedule(pendingFn, pendingLeft);
+      else if (!locked) runTicker();
+      renderPauseBtn();
+    }
+
+    pauseBtn.addEventListener("click", () => (paused ? resumeGame() : pauseGame()));
+    resumeBtn.addEventListener("click", resumeGame);
+
+    // Pausa automática si se cambia de pestaña o se minimiza
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) pauseGame();
+    });
+
+    function endGame() {
+      playing = false;
+      renderPauseBtn();
+      clearInterval(tickInterval);
+      timerBar.style.width = "0%";
+      playArea.classList.add("hidden");
+      gameOverArea.classList.remove("hidden");
+      sfx.gameOver(score > startBest && score > 0);
+      finalSummary.textContent = `Lograste ${score} puntos (Récord: ${bestScore}).`;
+    }
+
+    function startGame() {
+      clearTimeout(pendingTimeout);
+      clearInterval(tickInterval);
+      score = 0;
+      streak = 0;
+      lives = 3;
+      correctCount = 0;
+      lastQuestion = "";
+      startBest = bestScore;
+      pendingFn = null;
+      gameTable = tableSelect.value;
+      playing = true;
+      paused = false;
+      renderPauseBtn();
+      sfx.start();
+      startArea.classList.add("hidden");
+      pauseArea.classList.add("hidden");
+      playArea.classList.remove("hidden");
+      gameOverArea.classList.add("hidden");
+      updateHud();
+      nextQuestion();
+    }
+
+    startBtn.addEventListener("click", () => backToStart());
+    retryBtn.addEventListener("click", startGame);
+    beginBtn.addEventListener("click", startGame);
+
+    // Va a la pantalla "¿Listo?". Si hay una partida en curso, solo la pausa
+    // (no la borra) para poder volver a ella si fue un clic por error.
+    function backToStart() {
+      const holding = playing;
+      if (holding) {
+        pauseGame();
+      } else {
+        score = 0;
+        streak = 0;
+        lives = 3;
+        updateHud();
+        timerBar.style.width = "100%";
+      }
+      playArea.classList.add("hidden");
+      pauseArea.classList.add("hidden");
+      gameOverArea.classList.add("hidden");
+      startArea.classList.remove("hidden");
+      continueWrap.classList.toggle("hidden", !holding);
+      renderPauseBtn();
+      beginBtn.focus();
+    }
+
+    const continueWrap = document.getElementById("continueWrap");
+    document.getElementById("continueBtn").addEventListener("click", resumeGame);
+    document.getElementById("restartFromPauseBtn").addEventListener("click", backToStart);
+    // Cambiar de tabla reinicia la partida (solo si ya se está jugando)
+    tableSelect.addEventListener("change", () => { if (playing && !paused) startGame(); });
+
+    // Responder con las teclas 1–4; P pausa o continúa
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "p" || e.key === "P") {
+        if (paused) resumeGame(); else pauseGame();
+        return;
+      }
+      const idx = ["1", "2", "3", "4"].indexOf(e.key);
+      if (idx === -1 || locked || paused || playArea.classList.contains("hidden")) return;
+      const btn = optionsEl.children[idx];
+      if (btn) btn.click();
+    });
+
+    // La partida empieza solo cuando se presiona "Empezar"
+    renderPauseBtn();
+
+    // ---------- App instalable ----------
+    const isAndroidApp = /TurboTablasApp/.test(navigator.userAgent);
+    const isInstalled = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    const installBar = document.getElementById("installBar");
+    const installBtn = document.getElementById("installBtn");
+    const iosTip = document.getElementById("iosTip");
+
+    // Funciona sin internet una vez abierto (solo en la web, no dentro del APK)
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
+    if (!isAndroidApp && !isInstalled && location.protocol.startsWith("http")) {
+      const ua = navigator.userAgent;
+      const isIOS = /iPhone|iPad|iPod/.test(ua) || (ua.includes("Mac") && "ontouchend" in document);
+      if (isIOS) iosTip.classList.remove("hidden");
+
+      let deferredPrompt = null;
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.classList.remove("hidden");
+        installBar.classList.remove("hidden");
+      });
+      installBtn.addEventListener("click", async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBtn.classList.add("hidden");
+      });
+      window.addEventListener("appinstalled", () => installBar.classList.add("hidden"));
+    }
+
+    // Para la app de Android: pausar al salir y manejar el botón Atrás
+    window.appPause = pauseGame;
+    window.appBack = () => {
+      if (playing && !paused) { pauseGame(); return true; }
+      return false;
+    };
+  </script>
+</body>
+</html>
